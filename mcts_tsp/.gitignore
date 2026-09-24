@@ -1,0 +1,14 @@
+.vscode/
+__pycache__/
+build/
+*.egg-info/
+all_heatmap/
+**/heatmap/
+**/results/
+nni_results/
+
+*.txt
+*.zip
+*.o
+*.so
+*.pyc

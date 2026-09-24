@@ -1,0 +1,32 @@
+name: mesco
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - numpy
+  - scipy
+  - matplotlib
+  - pandas
+  - tqdm
+  - pyyaml
+  - cmake
+  - ninja
+  - gcc_linux-64
+  - gxx_linux-64
+  - pybind11
+  - swig
+  - pip:
+      - jax[cuda12_pip]==0.4.28
+      - flax==0.8.4
+      - optax==0.2.2
+      - jraph==0.0.6.dev0
+      - wandb
+      - ray==2.9.3
+      - lkh
+      - concorde-py
+      - torch==2.1.1
+      - torch-geometric
+      - matplotlib
+      - seaborn

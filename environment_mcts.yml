@@ -1,0 +1,19 @@
+name: mcts_tsp
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - numpy
+  - scipy
+  - cmake
+  - ninja
+  - pybind11
+  - swig
+  - gcc_linux-64
+  - gxx_linux-64
+  - pip:
+      - tqdm
+      - smac==2.1.0
+      - ConfigSpace

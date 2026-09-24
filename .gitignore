@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# MCTS build artifacts
+mcts_tsp/build/
+mcts_tsp/**/*.so
+
+# venv / conda
+mesco-env/
+env/
+.venv/
+
+# editor + os
+.vscode/
+.idea/
+.DS_Store
+
+# wandb + logs
+wandb/
+*.log
+
+# heatmaps regenerated at runtime (only ship the shipped ones)
+heatmaps/*_test_sparse.npz.bak
