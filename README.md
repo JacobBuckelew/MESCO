@@ -2,9 +2,9 @@
 
 Anonymous submission to ICLR 2027.
 
-MESCO is a self-supervised diffusion framework for large-scale Traveling Salesman Problems. It trains an unsupervised Bernoulli diffusion model over per-edge selections using pseudo-labels distilled from an ensemble of MCTS rollouts, then uses the learned heatmap as an MCTS heuristic prior at test time.
+MESCO is a self-supervised diffusion framework for solving large-scale Traveling Salesman Problems.
 
-This repository contains everything needed to reproduce our TSP-500, TSP-1000, and TSP-10000 results on the standard Concorde test sets.
+This repository contains everything needed to reproduce our TSP-500, TSP-1000, and TSP-10000 results on the standard Concorde test sets introduced by Fu et. al, 2021 (https://arxiv.org/abs/2012.10658)
 
 ---
 
@@ -28,7 +28,7 @@ This repository contains everything needed to reproduce our TSP-500, TSP-1000, a
 
 ## Quickstart (reproduce headline numbers)
 
-If you just want to reproduce the paper's TSP-{500, 1000, 10000} numbers from our pre-computed heatmaps (no GPU / model training required, only ~10 min of CPU MCTS):
+If you just want to reproduce the paper's TSP-{500, 1000, 10000} numbers from our pre-computed heatmaps (no GPU / model training required):
 
 ```bash
 git clone <this-repo>.git MESCO && cd MESCO
@@ -44,14 +44,6 @@ bash runners/reproduce_tsp500.sh     # → mean tour length + gap vs Concorde
 bash runners/reproduce_tsp1000.sh
 bash runners/reproduce_tsp10000.sh
 ```
-
-Expected results (paper Table 1):
-
-| Instance size | Method | Mean tour length | Gap vs Concorde |
-|:---:|:---|:---:|:---:|
-| 500 | MESCO + MCTS (T=0.1) | 16.586 | 0.22% |
-| 1000 | MESCO + MCTS (T=0.1) | 23.254 | (see paper) |
-| 10000 | MESCO + MCTS (T=0.1) | 73.111 | (see paper) |
 
 ---
 
@@ -186,8 +178,7 @@ bash runners/train_tsp500.sh
 bash runners/train_tsp1000.sh
 bash runners/train_tsp10000.sh
 ```
-
-Each training run takes ~24-48 hours on a single A100. The full config for TSP-500 (as an example) is in `runners/train_tsp500.sh`. To reproduce our fine-tuning approach for larger sizes, use `src/continue_training.py`:
+The full config for TSP-500 (as an example) is in `runners/train_tsp500.sh`. To reproduce our fine-tuning approach for larger sizes, use `src/continue_training.py`:
 
 ```bash
 python src/continue_training.py \
@@ -200,7 +191,7 @@ python src/continue_training.py \
 
 ### 5. Heatmap quality analysis
 
-To inspect a heatmap's top-K recall against the reference Concorde tour, its mass concentration, and row entropy:
+To inspect a heatmap's top-K recall against the reference Concorde or LKH-3 tour, its mass concentration, and row entropy:
 
 ```bash
 python scripts/heatmap_analysis.py \
@@ -222,11 +213,11 @@ We ship the trained checkpoints for all five ablations reported in the paper und
 
 | Ablation | Checkpoint dir | Description |
 |:---|:---|:---|
-| `no_entropy` | `mesco_tsp500_no_entropy` | remove the L_entropy term from the SSL loss |
+| `no_entropy` | `mesco_tsp500_no_entropy` | remove the L_entropy term from the Diffusion loss |
 | `R1` | `mesco_tsp500_R1` | 1 MCTS run per label refresh (vs R=20 in main) |
 | `R5` | `mesco_tsp500_R5` | 5 MCTS runs per label refresh |
 | `best_of_R` | `mesco_tsp500_best_of_R` | R=20 runs with best-of-R selection |
-| `singlerefresh` | `mesco_tsp500_singlerefresh` | R=20 with a single refresh at epoch 250 |
+| `singlerefresh` | `mesco_tsp500_singlerefresh` | R=20 with a single refresh |
 
 **Retrain from scratch** — each of these scripts re-runs training + inference + MCTS eval end-to-end (needs GPU JAX):
 ```bash
@@ -292,7 +283,7 @@ MESCO/
 
 ## Provided checkpoints and heatmaps
 
-**Checkpoints** — the primary MESCO SSL model at each size, saved on `best_init_tour_length` (unsupervised checkpoint criterion; see paper §4.3):
+**Checkpoints** — the primary MESCO SSL model at each size, saved on `best_init_tour_length`. Best initital tour length refers to the length of the initial tour (construction + 2-opt) before any search has taken place. This checkpoint serves as a cheap proxy for final MCTS performance since informative heatmaps are generally better seeds for MCTS. 
 
 | File | Test tour length | Gap vs Concorde |
 |---|:---:|:---:|
@@ -316,16 +307,8 @@ The TSP-10000 test set follows the standard 16-instance convention used in prior
 
 ## Upstream credit
 
-**DiffUCO** (Sanokowski et al., 2024) — Our diffusion training pipeline (`src/`) is adapted from the [DiffUCO](https://arxiv.org/abs/2406.01661) codebase for diffusion-based combinatorial optimization. If you use MESCO's training code, please also cite:
+**DiffUCO** (Sanokowski et al., 2024) — Our diffusion training pipeline (`src/`) is adapted from the [DiffUCO](https://arxiv.org/abs/2406.01661) codebase for diffusion-based combinatorial optimization.
 
-```bibtex
-@inproceedings{sanokowski2024diffuco,
-  title     = {A Diffusion Model Framework for Unsupervised Neural Combinatorial Optimization},
-  author    = {Sanokowski, Sebastian and Hochreiter, Sepp and Lehner, Sebastian},
-  booktitle = {International Conference on Machine Learning (ICML)},
-  year      = {2024}
-}
-```
 
 **MCTS-TSP** — The MCTS decoder in `mcts_tsp/` is a copy of the [`neo-pan/mcts_tsp`](https://github.com/neo-pan/mcts_tsp) Python wrapper around the C++ MCTS core from [`Spider-scnu/TSP`](https://github.com/Spider-scnu/TSP). Both are released under the MIT license (see `mcts_tsp/LICENSE`). We include the source directly for reproducibility rather than as a git submodule.
 
