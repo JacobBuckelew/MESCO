@@ -1,6 +1,6 @@
 # MESCO: Learning to Solve Large-Scale TSP with Self-Supervision via MCTS Ensembles
 
-Anonymous submission to ICLR 2027.
+Accepted at ICLR 2027.
 
 MESCO is a self-supervised diffusion framework for solving large-scale Traveling Salesman Problems.
 
@@ -324,4 +324,13 @@ MIT — see `LICENSE`.
 
 ## Citation
 
-Anonymized for double-blind review. A citation entry will be added post-acceptance.
+If you use this code, please cite:
+
+```bibtex
+@inproceedings{buckelew2027mesco,
+  title     = {{MESCO}: Learning to Solve Large-Scale {TSP} with Self-Supervision via {MCTS} Ensembles},
+  author    = {Buckelew, Jacob and Talusan, Jose Paolo and Dubey, Abhishek and Laszka, Aron},
+  booktitle = {The Fifteenth International Conference on Learning Representations},
+  year      = {2027}
+}
+```

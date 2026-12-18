@@ -80,6 +80,9 @@ def main():
     p.add_argument("--param_h", type=int, default=2)
     p.add_argument("--max_candidate_num", type=int, default=5)
     p.add_argument("--max_depth", type=int, default=200)
+    p.add_argument("--save_per_inst_to", type=str, default=None,
+                   help="If set, save per-instance MCTS tour lengths (shape (n_inst,)) "
+                        "to this .npy path alongside the mean-tour-length printout.")
     args = p.parse_args()
 
     print(f"[mcts] loading {args.num_of_nodes}-city instances from {args.instances}", flush=True)
@@ -114,7 +117,13 @@ def main():
         max_depth=args.max_depth,
     )
     wall = time.time() - start
-    mean_len = float(np.mean(obj))
+    obj_arr = np.asarray(obj, dtype=np.float32)
+    mean_len = float(obj_arr.mean())
+
+    if args.save_per_inst_to:
+        os.makedirs(os.path.dirname(args.save_per_inst_to) or ".", exist_ok=True)
+        np.save(args.save_per_inst_to, obj_arr)
+        print(f"[mcts] saved per-instance tour lengths to {args.save_per_inst_to}")
 
     print()
     print(f"[mcts] n_instances:     {n_use}")

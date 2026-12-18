@@ -2103,10 +2103,11 @@ class TrainMeanField:
 		ds_name = str(self.config.get("dataset_name") or self.config.get("IsingMode"))
 		seed = int(self.config.get("seed", 123))
 		problem = str(self.config.get("EnergyFunction", "TSP"))
-		# Path pattern mirrors save_indexed_dict + SolutionDataset_InMemory.
-		base = ("/media/seconddrive/jacob/DiffusionTSP/DatasetCreator/"
-		         f"loadGraphDatasets/DatasetSolutions/no_norm/{ds_name}/"
-		         f"train/{seed}/{problem}/indexed")
+		# Path pattern mirrors save_indexed_dict + SolutionDataset_InMemory; repo root from
+		# $MESCO_REPO (default: the working directory), as in src/Data/LoadGraphDataset.py.
+		base = _os.path.join(_os.environ.get("MESCO_REPO", _os.getcwd()), "DatasetCreator",
+		                     "loadGraphDatasets", "DatasetSolutions", "no_norm", ds_name,
+		                     "train", str(seed), problem, "indexed")
 		if not _os.path.isdir(base):
 			raise RuntimeError(
 				f"[UNION] hybrid pool requires static training pickles at "
@@ -3921,7 +3922,7 @@ class TrainMeanField:
 				except OSError as e:
 					# Disk-full at /tmp can kill training during eval. Skip the
 					# figure rather than crash a multi-hour run. Set
-					# TMPDIR=/media/seconddrive/jacob/tmp to fix the root cause.
+					# TMPDIR to a directory on a larger disk to fix the root cause.
 					print(f"[__plot_figures] WARN: failed to encode {figure_key}: {e}")
 				plt.close("all")
 
